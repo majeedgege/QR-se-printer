@@ -1,0 +1,523 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Publicly non-sensitive user role and language preference record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "shop_owner", "customer", "print_agent"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ur"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII profile for a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "city": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Authorized platform administrator with granular permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "role": { "type": "string", "enum": ["super_admin", "limited_admin"] },
+        "permissions": { "type": "array", "description": "Bounded list of permission keys (max 20)" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "permissions", "createdBy", "createdAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Public storefront directory record and PKR pricing schedule for a printing shop.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "province": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "area": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "publicAddress": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "businessPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "openingHours": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "qrToken": { "type": "string", "maxLength": 128 },
+        "allowCashOnCollection": { "type": "boolean" },
+        "commissionRateOverride": { "type": "number" },
+        "pricing": { "type": "object" },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerUid", "shopName", "province", "district", "city", "area", "publicAddress", "businessPhone", "openingHours", "status", "allowCashOnCollection", "pricing", "createdAt", "updatedAt"]
+    },
+    "ShopPrivateVerification": {
+      "title": "ShopPrivateVerification",
+      "description": "Isolated owner KYC, CNIC, and bank payout details.",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerFullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "ownerPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "cnicNumber": { "type": "string", "minLength": 13, "maxLength": 18 },
+        "shopPhotoUrl": { "type": "string", "maxLength": 500 },
+        "businessDocUrl": { "type": "string", "maxLength": 500 },
+        "bankTitle": { "type": "string", "maxLength": 120 },
+        "bankIban": { "type": "string", "maxLength": 34 },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "ownerUid", "ownerFullName", "ownerEmail", "ownerPhone", "cnicNumber", "createdAt", "updatedAt"]
+    },
+    "ShopApplication": {
+      "title": "ShopApplication",
+      "description": "Shop onboarding application reviewed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "ownerFullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "province": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "cnicMasked": { "type": "string", "minLength": 5, "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewNotes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "ownerUid", "shopId", "shopName", "ownerFullName", "mobile", "email", "province", "district", "city", "address", "cnicMasked", "status", "createdAt", "updatedAt"]
+    },
+    "ShopQR": {
+      "title": "ShopQR",
+      "description": "QR mapping linking a unique QR token to an approved shop.",
+      "type": "object",
+      "properties": {
+        "qrId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "qrToken": { "type": "string", "minLength": 8, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "scanCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["qrId", "shopId", "ownerUid", "qrToken", "active", "scanCount", "createdAt", "updatedAt"]
+    },
+    "CustomerRecord": {
+      "title": "CustomerRecord",
+      "description": "Customer directory record visible only to owner and admin.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "city": { "type": "string", "maxLength": 80 },
+        "ordersCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "uid", "name", "phone", "ordersCount", "createdAt", "updatedAt"]
+    },
+    "PrintOrder": {
+      "title": "PrintOrder",
+      "description": "Server-verified print order with PKR breakdown and status tracking.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "customerEmail": { "type": "string", "maxLength": 180 },
+        "fileId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileMimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "fileSizeBytes": { "type": "number" },
+        "pageCount": { "type": "number" },
+        "copies": { "type": "number" },
+        "paperSize": { "type": "string", "enum": ["A4", "A3"] },
+        "colorMode": { "type": "string", "enum": ["bw", "color"] },
+        "sides": { "type": "string", "enum": ["single", "double"] },
+        "orientation": { "type": "string", "enum": ["portrait", "landscape"] },
+        "pageRange": { "type": "string", "maxLength": 60 },
+        "instructions": { "type": "string", "maxLength": 500 },
+        "subtotalPkr": { "type": "number" },
+        "commissionPkr": { "type": "number" },
+        "shopEarningsPkr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["jazzcash", "easypaisa", "bank", "cash_at_shop", "pay_at_collection"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "pending_verification", "paid", "refunded"] },
+        "printStatus": { "type": "string", "enum": ["Waiting for Payment", "Payment Verified", "Queued", "Downloading", "Printing", "Printed", "Failed", "Cancelled"] },
+        "pricingSignature": { "type": "string", "minLength": 16, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "shopId", "shopOwnerUid", "customerUid", "customerName", "customerPhone", "fileId", "fileName", "fileMimeType", "fileSizeBytes", "pageCount", "copies", "paperSize", "colorMode", "sides", "orientation", "subtotalPkr", "commissionPkr", "shopEarningsPkr", "paymentMethod", "paymentStatus", "printStatus", "pricingSignature", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item details for a print order.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "pageCount": { "type": "number" },
+        "copies": { "type": "number" },
+        "unitPricePkr": { "type": "number" },
+        "lineTotalPkr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "orderId", "shopId", "shopOwnerUid", "customerUid", "fileName", "pageCount", "copies", "unitPricePkr", "lineTotalPkr", "createdAt"]
+    },
+    "UploadedFile": {
+      "title": "UploadedFile",
+      "description": "Metadata and retention status for uploaded document.",
+      "type": "object",
+      "properties": {
+        "fileId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "originalName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "sizeBytes": { "type": "number" },
+        "sha256": { "type": "string", "minLength": 32, "maxLength": 128 },
+        "retentionStatus": { "type": "string", "enum": ["active", "deleted_after_print", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileId", "orderId", "shopId", "shopOwnerUid", "customerUid", "originalName", "mimeType", "sizeBytes", "sha256", "retentionStatus", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment transaction record with server verification reference.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["jazzcash", "easypaisa", "bank", "cash"] },
+        "amountPkr": { "type": "number" },
+        "transactionRef": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["initiated", "verified", "failed", "refunded"] },
+        "verifiedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "orderId", "shopId", "shopOwnerUid", "customerUid", "provider", "amountPkr", "transactionRef", "status", "createdAt", "updatedAt"]
+    },
+    "RefundRecord": {
+      "title": "RefundRecord",
+      "description": "Refund request and approval record.",
+      "type": "object",
+      "properties": {
+        "refundId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountPkr": { "type": "number" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["requested", "approved", "processed", "rejected"] },
+        "processedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["refundId", "orderId", "paymentId", "shopId", "customerUid", "amountPkr", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "CommissionRecord": {
+      "title": "CommissionRecord",
+      "description": "Platform commission and shop net earnings ledger entry.",
+      "type": "object",
+      "properties": {
+        "commissionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grossAmountPkr": { "type": "number" },
+        "commissionRatePct": { "type": "number" },
+        "commissionAmountPkr": { "type": "number" },
+        "shopNetPkr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commissionId", "orderId", "shopId", "shopOwnerUid", "grossAmountPkr", "commissionRatePct", "commissionAmountPkr", "shopNetPkr", "createdAt"]
+    },
+    "ShopPayout": {
+      "title": "ShopPayout",
+      "description": "Disbursement record from platform to shop owner.",
+      "type": "object",
+      "properties": {
+        "payoutId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountPkr": { "type": "number" },
+        "referenceNumber": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pending", "paid", "failed"] },
+        "processedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["payoutId", "shopId", "shopOwnerUid", "amountPkr", "referenceNumber", "status", "processedBy", "createdAt", "updatedAt"]
+    },
+    "PrintJob": {
+      "title": "PrintJob",
+      "description": "Authorized print job dispatched to a shop's Windows Print Agent.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceId": { "type": "string", "maxLength": 128 },
+        "printerName": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["Waiting for Payment", "Payment Verified", "Queued", "Downloading", "Printing", "Printed", "Failed", "Cancelled"] },
+        "attempts": { "type": "number" },
+        "errorMessage": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "orderId", "shopId", "shopOwnerUid", "customerUid", "status", "attempts", "createdAt", "updatedAt"]
+    },
+    "PrintDevice": {
+      "title": "PrintDevice",
+      "description": "Registered Windows Print Agent workstation for a shop.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "osVersion": { "type": "string", "maxLength": 80 },
+        "tokenPrefix": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "printerName": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["online", "offline", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "shopId", "shopOwnerUid", "deviceName", "tokenPrefix", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "In-app notification for customers, shop owners, or admins.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "category": { "type": "string", "enum": ["order", "payment", "shop_status", "print_job", "system"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "recipientUid", "title", "body", "category", "read", "createdAt"]
+    },
+    "Province": {
+      "title": "Province",
+      "description": "Pakistan province/territory directory entry.",
+      "type": "object",
+      "properties": {
+        "provinceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nameUr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["provinceId", "nameEn", "nameUr", "active"]
+    },
+    "District": {
+      "title": "District",
+      "description": "Pakistan district linked to a province.",
+      "type": "object",
+      "properties": {
+        "districtId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provinceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["districtId", "provinceId", "nameEn", "active"]
+    },
+    "City": {
+      "title": "City",
+      "description": "Pakistan city linked to province and district with area list.",
+      "type": "object",
+      "properties": {
+        "cityId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provinceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "districtId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "areas": { "type": "array", "description": "Bounded list of area names (max 30)" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["cityId", "provinceId", "districtId", "nameEn", "areas", "active"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration controlled by Super Admin.",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "commissionPercentage": { "type": "number" },
+        "defaultA4BwPkr": { "type": "number" },
+        "defaultA4ColorPkr": { "type": "number" },
+        "defaultA3BwPkr": { "type": "number" },
+        "defaultA3ColorPkr": { "type": "number" },
+        "maxUploadSizeMb": { "type": "number" },
+        "allowedFormats": { "type": "array", "description": "Allowed extensions (max 10)" },
+        "retentionHoursAfterPrint": { "type": "number" },
+        "autoDeleteFailedHours": { "type": "number" },
+        "jazzCashMode": { "type": "string", "enum": ["sandbox", "live", "unconfigured"] },
+        "easypaisaMode": { "type": "string", "enum": ["sandbox", "live", "unconfigured"] },
+        "bankTransferMode": { "type": "string", "enum": ["sandbox", "live", "unconfigured"] },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingId", "commissionPercentage", "defaultA4BwPkr", "defaultA4ColorPkr", "defaultA3BwPkr", "defaultA3ColorPkr", "maxUploadSizeMb", "allowedFormats", "retentionHoursAfterPrint", "autoDeleteFailedHours", "jazzCashMode", "easypaisaMode", "bankTransferMode", "updatedBy", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit log entry for administrative and financial actions.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorEmail", "action", "targetCollection", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "User role and language metadata"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Isolated PII profile for user"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Authorized admin accounts and limited permissions"
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Printing shop directory and pricing catalog"
+    },
+    "/shops/{shopId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/ShopPrivateVerification" },
+      "description": "Isolated shop owner KYC, CNIC, and bank details"
+    },
+    "/shopApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/ShopApplication" },
+      "description": "Shop onboarding and verification queue"
+    },
+    "/shopQR/{qrId}": {
+      "schema": { "$ref": "#/entities/ShopQR" },
+      "description": "QR token lookup records"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerRecord" },
+      "description": "Customer profiles"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PrintOrder" },
+      "description": "Print orders"
+    },
+    "/orderItems/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Print order line items"
+    },
+    "/uploadedFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/UploadedFile" },
+      "description": "Uploaded file security metadata"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment verification records"
+    },
+    "/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/RefundRecord" },
+      "description": "Order refund requests and records"
+    },
+    "/commissions/{commissionId}": {
+      "schema": { "$ref": "#/entities/CommissionRecord" },
+      "description": "Platform commission records"
+    },
+    "/shopPayouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/ShopPayout" },
+      "description": "Shop payout disbursement records"
+    },
+    "/printJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/PrintJob" },
+      "description": "Print queue jobs"
+    },
+    "/printDevices/{deviceId}": {
+      "schema": { "$ref": "#/entities/PrintDevice" },
+      "description": "Registered Windows print agents"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationRecord" },
+      "description": "User and shop notifications"
+    },
+    "/provinces/{provinceId}": {
+      "schema": { "$ref": "#/entities/Province" },
+      "description": "Pakistan provinces"
+    },
+    "/districts/{districtId}": {
+      "schema": { "$ref": "#/entities/District" },
+      "description": "Pakistan districts"
+    },
+    "/cities/{cityId}": {
+      "schema": { "$ref": "#/entities/City" },
+      "description": "Pakistan cities and areas"
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs"
+    }
+  }
+}
