@@ -11,7 +11,7 @@ export function Footer() {
           <div className="md:col-span-1 space-y-3">
             <div className="flex items-center gap-2.5">
               <img
-                src="/src/assets/images/brand_logo_mark_1796206090123.jpg"
+                src={`${import.meta.env.BASE_URL}src/assets/images/brand_logo_mark_1796206090123.jpg`}
                 alt="Pakistan QR Print Network"
                 referrerPolicy="no-referrer"
                 className="w-7 h-7 rounded object-cover border border-slate-200"

@@ -114,7 +114,7 @@ export function HomePage() {
           <div className="lg:col-span-6">
             <div className="h-full min-h-[300px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
               <img
-                src="/src/assets/images/hero_print_network_1796206090207.jpg"
+                src={`${import.meta.env.BASE_URL}src/assets/images/hero_print_network_1796206090207.jpg`}
                 alt="Customer scanning QR code at a modern printing shop in Pakistan"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
@@ -164,7 +164,7 @@ export function HomePage() {
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
               <div className="aspect-[4/3] bg-slate-100 overflow-hidden">
                 <img
-                  src="/src/assets/images/showcase_qr_counter_1796206090646.jpg"
+                  src={`${import.meta.env.BASE_URL}src/assets/images/showcase_qr_counter_1796206090646.jpg`}
                   alt="Countertop QR standee for walk-in printing"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
@@ -184,7 +184,7 @@ export function HomePage() {
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
               <div className="aspect-[4/3] bg-slate-100 overflow-hidden">
                 <img
-                  src="/src/assets/images/showcase_print_agent_1796206091406.jpg"
+                  src={`${import.meta.env.BASE_URL}src/assets/images/showcase_print_agent_1796206091406.jpg`}
                   alt="Windows 10 and 11 Automatic Print Agent"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
@@ -204,7 +204,7 @@ export function HomePage() {
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
               <div className="aspect-[4/3] bg-slate-100 overflow-hidden">
                 <img
-                  src="/src/assets/images/showcase_mobile_companion_1796206091675.jpg"
+                  src={`${import.meta.env.BASE_URL}src/assets/images/showcase_mobile_companion_1796206091675.jpg`}
                   alt="Android Shop Management Application"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"

@@ -191,7 +191,12 @@ export function ShopDashboardPage() {
 
   const shopQrUrl = useMemo(() => {
     if (!activeShop || activeShop.status !== 'approved' || !activeShop.qrToken) return '';
-    return `${window.location.origin}/q/${activeShop.qrToken}`;
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+    if (base === '.') {
+      const pathPrefix = window.location.pathname.replace(/\/+$/, '');
+      return `${window.location.origin}${pathPrefix}/#/q/${activeShop.qrToken}`;
+    }
+    return `${window.location.origin}${base}/q/${activeShop.qrToken}`;
   }, [activeShop]);
 
   useEffect(() => {

@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -21,12 +22,21 @@ import { ShopDashboardPage } from './pages/ShopDashboardPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
+function AppRouter({ children }: { children: ReactNode }) {
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  if (baseUrl === './') {
+    return <HashRouter>{children}</HashRouter>;
+  }
+  const basename = baseUrl === '/' ? undefined : baseUrl.replace(/\/+$/, '');
+  return <BrowserRouter basename={basename}>{children}</BrowserRouter>;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <LanguageProvider>
         <AuthProvider>
-          <BrowserRouter>
+          <AppRouter>
             <div className="min-h-screen flex flex-col bg-white text-slate-900">
               <Navbar />
               <div className="flex-1">
@@ -55,12 +65,13 @@ export default function App() {
                   <Route path="/admin/login" element={<AdminLoginPage />} />
                   <Route path="/admin" element={<AdminDashboardPage />} />
 
+                  <Route path="/index.html" element={<Navigate to="/" replace />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </div>
               <Footer />
             </div>
-          </BrowserRouter>
+          </AppRouter>
         </AuthProvider>
       </LanguageProvider>
     </ErrorBoundary>

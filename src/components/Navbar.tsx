@@ -27,7 +27,7 @@ export function Navbar() {
           className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
         >
           <img
-            src="/src/assets/images/brand_logo_mark_1796206090123.jpg"
+            src={`${import.meta.env.BASE_URL}src/assets/images/brand_logo_mark_1796206090123.jpg`}
             alt="Pakistan QR Print Network"
             referrerPolicy="no-referrer"
             className="w-8 h-8 rounded-md object-cover border border-slate-200"
