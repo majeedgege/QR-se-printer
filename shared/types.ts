@@ -1,4 +1,4 @@
-export type UserRole = 'super_admin' | 'admin' | 'shop_owner' | 'customer' | 'print_agent';
+export type UserRole = 'super_admin' | 'limited_admin' | 'admin' | 'shop_owner' | 'customer' | 'print_agent';
 export type AppLanguage = 'en' | 'ur';
 export type ShopStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
 export type PaperSize = 'A4' | 'A3';

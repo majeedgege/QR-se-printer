@@ -81,7 +81,7 @@ export function calculateAuthoritativeQuote(req: PriceQuoteRequest): PriceQuoteR
   const shopEarningsPkr = Math.max(0, subtotalPkr - commissionPkr);
 
   const calculatedAtIso = new Date().toISOString();
-  const payload = `${req.shopId}|${effectivePages}|${copies}|${req.paperSize}|${req.colorMode}|${req.sides}|${subtotalPkr}|${commissionPkr}|${shopEarningsPkr}`;
+  const payload = `${req.shopId}|${serviceType}|${includeBinding ? '1' : '0'}|${effectivePages}|${copies}|${req.paperSize}|${req.colorMode}|${req.sides}|${unitPagePricePkr}|${bindingFeePkr}|${subtotalPkr}|${commissionPkr}|${shopEarningsPkr}`;
   const pricingSignature = crypto
     .createHmac('sha256', HMAC_SECRET)
     .update(payload)
@@ -112,16 +112,24 @@ export function verifyPricingSignature(
   subtotalPkr: number,
   commissionPkr: number,
   shopEarningsPkr: number,
-  signature: string
+  signature: string,
+  serviceType: 'print' | 'photocopy' = 'print',
+  includeBinding = false,
+  unitPagePricePkr?: number,
+  bindingFeePkr?: number
 ): boolean {
-  const payload = `${shopId}|${effectivePages}|${copies}|${paperSize}|${colorMode}|${sides}|${subtotalPkr}|${commissionPkr}|${shopEarningsPkr}`;
-  const expected = crypto
-    .createHmac('sha256', HMAC_SECRET)
-    .update(payload)
-    .digest('hex');
-  try {
-    return crypto.timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(signature, 'utf8'));
-  } catch {
-    return false;
+  if (!signature || typeof signature !== 'string') return false;
+  if (unitPagePricePkr !== undefined && bindingFeePkr !== undefined) {
+    const payload = `${shopId}|${serviceType}|${includeBinding ? '1' : '0'}|${effectivePages}|${copies}|${paperSize}|${colorMode}|${sides}|${unitPagePricePkr}|${bindingFeePkr}|${subtotalPkr}|${commissionPkr}|${shopEarningsPkr}`;
+    const expected = crypto
+      .createHmac('sha256', HMAC_SECRET)
+      .update(payload)
+      .digest('hex');
+    try {
+      return crypto.timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(signature, 'utf8'));
+    } catch {
+      return false;
+    }
   }
+  return false;
 }

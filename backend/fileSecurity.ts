@@ -200,11 +200,12 @@ export function deleteStoredFile(fileId: string, reason: 'deleted_after_print' |
   return true;
 }
 
-export function purgeExpiredFiles(): number {
+export function purgeExpiredFiles(shopId?: string): number {
   const index = loadFileIndex();
   const nowMs = Date.now();
   let purged = 0;
   for (const [fileId, meta] of Object.entries(index)) {
+    if (shopId && meta.shopId !== shopId) continue;
     if (meta.retentionStatus === 'active' && new Date(meta.expiresAtIso).getTime() <= nowMs) {
       if (deleteStoredFile(fileId, 'expired')) {
         purged++;

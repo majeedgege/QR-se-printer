@@ -146,9 +146,21 @@ export function listShopDevices(shopId: string): RegisteredAgentDevice[] {
 
 export function enqueuePrintJob(job: QueuedAgentJob): QueuedAgentJob {
   const queue = readJson<Record<string, QueuedAgentJob>>(PRINT_QUEUE_FILE, {});
-  if (queue[job.jobId]) {
-    // Prevent duplicate print job insertion
-    return queue[job.jobId];
+  const existing = queue[job.jobId];
+  if (existing) {
+    if (existing.printStatus === 'Printed' && job.printStatus === 'Payment Verified') {
+      return existing;
+    }
+    const merged: QueuedAgentJob = {
+      ...existing,
+      paymentStatus: job.paymentStatus || existing.paymentStatus,
+      printStatus: job.printStatus,
+      errorMessage: job.printStatus === 'Queued' || job.printStatus === 'Payment Verified' ? undefined : existing.errorMessage,
+      updatedAtIso: new Date().toISOString(),
+    };
+    queue[job.jobId] = merged;
+    writeJson(PRINT_QUEUE_FILE, queue);
+    return merged;
   }
   queue[job.jobId] = job;
   writeJson(PRINT_QUEUE_FILE, queue);

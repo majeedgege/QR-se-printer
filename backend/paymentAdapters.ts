@@ -67,7 +67,7 @@ function loadVerifiedTxns(): Record<string, { orderId: string; amountPkr: number
   }
 }
 
-function recordVerifiedTxn(txnRefNo: string, orderId: string, amountPkr: number, provider: string): void {
+export function recordVerifiedTxn(txnRefNo: string, orderId: string, amountPkr: number, provider: string): void {
   ensureLedgerDir();
   const ledger = loadVerifiedTxns();
   ledger[txnRefNo] = {
